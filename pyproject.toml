@@ -1,8 +1,5 @@
 [build-system]
-requires = [
-    "setuptools>=61.2",
-    "setuptools_scm",
-]
+requires = ["setuptools>=61.2"]
 build-backend = "setuptools.build_meta"
 
 [project]
@@ -34,7 +31,10 @@ dynamic = ["version"]
 [project.urls]
 Documentation = "https://django-dbtemplates.readthedocs.io/"
 Changelog = "https://django-dbtemplates.readthedocs.io/en/latest/changelog.html"
-Source = "https://github.com/jazzband/django-dbtemplates"
+Source = "https://github.com/django-commons/django-dbtemplates"
+
+[tool.setuptools.dynamic]
+version = {attr = "dbtemplates.__version__"}
 
 [tool.setuptools]
 zip-safe = false
