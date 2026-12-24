@@ -2,6 +2,7 @@ import posixpath
 from django import forms
 from django.contrib import admin
 from django.core.exceptions import ImproperlyConfigured
+from django.templatetags.static import static
 from django.utils.translation import gettext_lazy as _
 from django.utils.translation import ngettext
 from django.utils.safestring import mark_safe
@@ -38,12 +39,19 @@ class CodeMirrorTextArea(forms.Textarea):
         result = []
         result.append(
             super().render(name, value, attrs))
+        media_prefix = settings.DBTEMPLATES_MEDIA_PREFIX
+        if not media_prefix.startswith(("/", "http://", "https://", "//")):
+            js_path = static(posixpath.join(media_prefix, "js/"))
+            stylesheet_path = static(posixpath.join(media_prefix, "css/django.css"))
+        else:
+            js_path = posixpath.join(media_prefix, "js/")
+            stylesheet_path = posixpath.join(media_prefix, "css/django.css")
         result.append("""
 <script type="text/javascript">
   var editor = CodeMirror.fromTextArea('id_%(name)s', {
-    path: "%(media_prefix)sjs/",
+    path: "%(js_path)s",
     parserfile: "parsedjango.js",
-    stylesheet: "%(media_prefix)scss/django.css",
+    stylesheet: "%(stylesheet_path)s",
     continuousScanning: 500,
     height: "40.2em",
     tabMode: "shift",
@@ -51,7 +59,7 @@ class CodeMirrorTextArea(forms.Textarea):
     lineNumbers: true
   });
 </script>
-""" % dict(media_prefix=settings.DBTEMPLATES_MEDIA_PREFIX, name=name))
+""" % dict(js_path=js_path, stylesheet_path=stylesheet_path, name=name))
         return mark_safe("".join(result))
 
 
