@@ -173,3 +173,25 @@ class DbTemplatesTestCase(TestCase):
                         return_value=self.site2):
             result = loader.get_template("base.html").render()
             self.assertEqual(result, 'new content')
+
+    def test_codemirror_widget_resolves_relative_and_absolute_media_prefix(self):
+        from django.test import override_settings
+
+        from dbtemplates.admin import CodeMirrorTextArea
+
+        widget = CodeMirrorTextArea()
+        with override_settings(
+            STATIC_URL="https://cdn.example.com/static/",
+            DBTEMPLATES_MEDIA_PREFIX="dbtemplates/",
+        ):
+            html = widget.render("content", "")
+            self.assertIn('path: "https://cdn.example.com/static/dbtemplates/js/"', html)
+            self.assertIn(
+                'stylesheet: "https://cdn.example.com/static/dbtemplates/css/django.css"',
+                html,
+            )
+
+        with override_settings(DBTEMPLATES_MEDIA_PREFIX="/static/dbtemplates/"):
+            html = widget.render("content", "")
+            self.assertIn('path: "/static/dbtemplates/js/"', html)
+            self.assertIn('stylesheet: "/static/dbtemplates/css/django.css"', html)
