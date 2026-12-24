@@ -20,3 +20,7 @@
 .CodeMirror-wrapping {
   width: 85%;
 }
+
+.CodeMirror-wrapping iframe {
+  width: 90% !important;
+}
